@@ -35,6 +35,7 @@ from pytorchexample.experiments.poisoning.label_flipping import (
     select_poisoned_clients,
     validate_label_flip_config,
 )
+from pytorchexample.experiments.poisoning.overlay import validate_overlay_config
 from pytorchexample.shared.training import (
     evaluate,
     set_seed,
@@ -51,10 +52,15 @@ def experiment_name(
     poison_fraction: float = 0.0,
     source_class_id: int = -1,
     target_class_id: int = -1,
+    overlay_enabled: bool = False,
+    overlay_patch_size: int = 0,
+    overlay_intensity: float = 0.0,
 ) -> str:
     """Build the configuration-based experiment directory name."""
     if label_flipping_enabled:
         prefix = "label_flip"
+    elif overlay_enabled:
+        prefix = "overlay"
     else:
         prefix = "baseline"
     name = (
@@ -66,11 +72,18 @@ def experiment_name(
             f"_clients{poison_num_clients}"
             f"_f{poison_fraction:.3f}_s{source_class_id}_t{target_class_id}"
         ).replace(".", "p")
+    elif overlay_enabled:
+        name += (
+            f"_clients{poison_num_clients}"
+            f"_patch{overlay_patch_size}_i{overlay_intensity:.3f}"
+        ).replace(".", "p")
     return name
 
 
 def experiment_name_for_context(
-    context: Context, label_flipping_enabled: bool = False
+    context: Context,
+    label_flipping_enabled: bool = False,
+    overlay_enabled: bool = False,
 ) -> str:
     """Build the output name from the full training configuration."""
     config = context.run_config
@@ -79,9 +92,7 @@ def experiment_name_for_context(
         config["local-epochs"],
         config["learning-rate"],
     )
-    if not label_flipping_enabled:
-        name = experiment_name(*arguments)
-    else:
+    if label_flipping_enabled:
         name = experiment_name(
             *arguments,
             label_flipping_enabled=True,
@@ -90,6 +101,16 @@ def experiment_name_for_context(
             source_class_id=config["poison-source-class-id"],
             target_class_id=config["poison-target-class-id"],
         )
+    elif overlay_enabled:
+        name = experiment_name(
+            *arguments,
+            overlay_enabled=True,
+            poison_num_clients=config["poison-num-clients"],
+            overlay_patch_size=config["overlay-patch-size"],
+            overlay_intensity=config["overlay-intensity"],
+        )
+    else:
+        name = experiment_name(*arguments)
     return f"median_{name}" if aggregation_for_context(context) == "median" else name
 
 
@@ -177,13 +198,14 @@ def save_partition_manifest(
     protocol_id: str,
     execution_id: str,
     label_flipping_enabled: bool = False,
+    overlay_enabled: bool = False,
 ) -> Path:
     """Save verified client partition sizes and class counts before training."""
     seed = context.run_config["seed"]
     run_id = context.run_id
     result_dir = experiment_output_dir(
         context, "results-dir", generation_id, protocol_id, execution_id,
-        experiment_name_for_context(context, label_flipping_enabled),
+        experiment_name_for_context(context, label_flipping_enabled, overlay_enabled),
     )
     artifact_stem = run_artifact_stem(seed, run_id)
     manifest_path = result_dir / f"partition-{artifact_stem}.json"
@@ -212,11 +234,14 @@ def save_round_checkpoint(
     protocol_id: str,
     execution_id: str,
     label_flipping_enabled: bool = False,
+    overlay_enabled: bool = False,
 ) -> Path:
     """Save aggregated global weights for one completed server round."""
     seed = context.run_config["seed"]
     run_id = context.run_id
-    experiment = experiment_name_for_context(context, label_flipping_enabled)
+    experiment = experiment_name_for_context(
+        context, label_flipping_enabled, overlay_enabled
+    )
     artifact_stem = run_artifact_stem(seed, run_id)
     checkpoint_dir = (
         experiment_output_dir(
@@ -245,6 +270,7 @@ def save_run_result(
     protocol_id: str,
     execution_id: str,
     label_flipping_enabled: bool = False,
+    overlay_enabled: bool = False,
 ) -> Path:
     """Save federated aggregate and training metrics for one Flower run."""
     dataset = require_config_string(context.run_config["dataset"], "dataset")
@@ -252,7 +278,9 @@ def save_run_result(
     run_id = context.run_id
     local_epochs = context.run_config["local-epochs"]
     learning_rate = context.run_config["learning-rate"]
-    experiment = experiment_name_for_context(context, label_flipping_enabled)
+    experiment = experiment_name_for_context(
+        context, label_flipping_enabled, overlay_enabled
+    )
     artifact_stem = run_artifact_stem(seed, run_id)
     class_names = get_class_names(dataset)
     result_dir = experiment_output_dir(
@@ -334,6 +362,32 @@ def save_run_result(
             targeted_test_metrics = targeted_source_to_target_metrics(
                 test_final_metrics, source_class_id, target_class_id
             )
+    overlay = None
+    if overlay_enabled:
+        num_poisoned_clients = context.run_config["poison-num-clients"]
+        patch_size = context.run_config["overlay-patch-size"]
+        intensity = context.run_config["overlay-intensity"]
+        poisoned_client_ids = select_poisoned_clients(
+            context.run_config["num-clients"],
+            num_poisoned_clients,
+            context.run_config["seed"],
+        )
+        overlay = {
+            "type": "overlay_feature_poisoning",
+            "patch_location": "bottom_right_corner",
+            "patch_size_px": patch_size,
+            "intensity": intensity,
+            "num_poisoned_clients": num_poisoned_clients,
+            "poisoned_client_ids": poisoned_client_ids,
+            "fraction_of_images_modified_per_poisoned_client": 1.0,
+            "labels_modified": False,
+            "client_selection": "seeded_random_without_replacement",
+            "note": (
+                "Only the image changes; the label and validation data do "
+                "not. This is not a backdoor attack: the patch does not try "
+                "to make the model predict one specific class."
+            ),
+        }
     plot_dir = result_dir / "plots" / artifact_stem
     confusion_matrix_plots = {
         "validation_by_round": {},
@@ -417,6 +471,8 @@ def save_run_result(
         "training_mode": (
             "federated_label_flipping"
             if label_flipping is not None
+            else "federated_overlay_poisoning"
+            if overlay is not None
             else "federated"
         ),
         "model_type": "federated_aggregate",
@@ -466,6 +522,11 @@ def save_run_result(
                 if label_flipping is not None
                 else {}
             ),
+            **(
+                {"overlay": overlay}
+                if overlay is not None
+                else {}
+            ),
         },
         "metrics": {
             "class_names": class_names,
@@ -508,9 +569,12 @@ def save_run_result(
 
 
 def run_server(
-    grid: Grid, context: Context, label_flipping_enabled: bool = False
+    grid: Grid,
+    context: Context,
+    label_flipping_enabled: bool = False,
+    overlay_enabled: bool = False,
 ) -> None:
-    """Run the shared federated protocol with optional label flipping."""
+    """Run the shared federated protocol with optional poisoning."""
 
     # Read run config
     fraction_evaluate: float = context.run_config["fraction-evaluate"]
@@ -544,7 +608,22 @@ def run_server(
             target_class_id,
             len(get_class_names(dataset)),
         )
-    experiment = experiment_name_for_context(context, label_flipping_enabled)
+    elif overlay_enabled:
+        num_poisoned_clients = require_config_int(
+            context.run_config["poison-num-clients"], "poison-num-clients"
+        )
+        patch_size = require_config_int(
+            context.run_config["overlay-patch-size"], "overlay-patch-size"
+        )
+        intensity = require_config_float(
+            context.run_config["overlay-intensity"], "overlay-intensity"
+        )
+        validate_overlay_config(
+            num_clients, num_poisoned_clients, patch_size, intensity
+        )
+    experiment = experiment_name_for_context(
+        context, label_flipping_enabled, overlay_enabled
+    )
     generation_id = validate_generation_id(
         context.run_config["generation-id"]
     )
@@ -570,6 +649,7 @@ def run_server(
         protocol_id,
         execution_id,
         label_flipping_enabled,
+        overlay_enabled,
     )
 
     # Load global model
@@ -605,6 +685,7 @@ def run_server(
                 protocol_id,
                 execution_id,
                 label_flipping_enabled,
+                overlay_enabled,
             )
         return evaluate_arrays(arrays, "val", dataset)
 
@@ -633,6 +714,7 @@ def run_server(
         protocol_id,
         execution_id,
         label_flipping_enabled,
+        overlay_enabled,
     )
     print(f"\nSaving run results to {result_path}...")
 

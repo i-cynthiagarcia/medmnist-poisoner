@@ -318,8 +318,8 @@ not append the family a second time. When invoking Flower directly with
 `models-dir` to the flipping roots: the project-wide Flower defaults remain
 the baseline roots. Existing records were migrated to these directories
 without changing their scientific protocol; see the
-[results index](results/README.md). The overlay directory is reserved for
-future experiments and does not imply an implemented overlay protocol.
+[results index](results/README.md). The overlay directory now holds the
+overlay feature-poisoning runs described below.
 Each run records the selected client IDs,
 source/target class IDs and resolved names, poisoning fraction, and targeted
 source-to-target misclassification rate on validation (and test, if explicitly
@@ -338,6 +338,40 @@ training settings. Once the protocol is fixed, set `evaluate-test=true` to
 evaluate the final model once on the official test split; those metrics are
 recorded separately from per-round validation metrics. Do not use test metrics
 to select training settings.
+
+### Run Overlay Poisoning Experiments
+
+This attack does not change any labels. Instead, it stamps a small bright
+square onto the bottom-right corner of every image belonging to some
+clients. By default the square is 6x6 pixels, set to the brightest
+possible value. Validation and test images are never touched.
+
+Run it the same way as the label-flipping script:
+
+```bash
+bash run_overlay_experiments.sh organamnist
+```
+
+By default this runs one clean control plus one poisoned setting (4 of
+20 clients poisoned) for each seed 42-46, using 5 rounds, 1 local epoch,
+and learning rate 0.1 — the same settings as the clean baseline. Override
+the client count, patch size, or intensity with environment variables:
+
+```bash
+SEEDS="42 43" POISONED_CLIENT_COUNTS="2 4" PATCH_SIZES="6" INTENSITIES="1.0" \
+bash run_overlay_experiments.sh organamnist
+```
+
+The runner writes into `results/poisoning/overlay/` and
+`models/poisoning/overlay/` by default. `RESULTS_DIR`, `MODELS_DIR`,
+`GENERATION_ID`, and `PROTOCOL_ID` work the same way as for the
+label-flipping runner above.
+
+Each run records which clients were poisoned, the patch size and
+intensity, and that every image of a poisoned client was patched — there
+is no partial fraction here, unlike label flipping. Compare a poisoned
+run against the matched clean run with the same seed and settings, the
+same way as the label-flipping results.
 
 ### OrganAMNIST median defense pilot
 

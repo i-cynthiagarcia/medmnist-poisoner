@@ -15,6 +15,10 @@ from pytorchexample.experiments.poisoning.label_flipping import (
     select_poisoned_clients,
     validate_label_flip_config,
 )
+from pytorchexample.experiments.poisoning.overlay import (
+    make_overlay_transform,
+    validate_overlay_config,
+)
 from pytorchexample.shared.training import (
     set_seed,
     test as test_fn,
@@ -23,7 +27,10 @@ from pytorchexample.shared.training import (
 
 
 def train_client(
-    msg: Message, context: Context, label_flipping_enabled: bool = False
+    msg: Message,
+    context: Context,
+    label_flipping_enabled: bool = False,
+    overlay_enabled: bool = False,
 ):
     """Train one client using the selected experiment's local data."""
 
@@ -80,6 +87,25 @@ def train_client(
             target_class_id,
             poison_fraction,
             seed,
+        )
+    elif overlay_enabled:
+        num_poisoned_clients = require_config_int(
+            context.run_config["poison-num-clients"], "poison-num-clients"
+        )
+        patch_size = require_config_int(
+            context.run_config["overlay-patch-size"], "overlay-patch-size"
+        )
+        intensity = require_config_float(
+            context.run_config["overlay-intensity"], "overlay-intensity"
+        )
+        validate_overlay_config(
+            num_partitions, num_poisoned_clients, patch_size, intensity
+        )
+        poisoned_client_ids = select_poisoned_clients(
+            num_partitions, num_poisoned_clients, seed
+        )
+        train_dataset_transform = make_overlay_transform(
+            poisoned_client_ids, patch_size, intensity
         )
     trainloader, _ = load_data(
         partition_id,

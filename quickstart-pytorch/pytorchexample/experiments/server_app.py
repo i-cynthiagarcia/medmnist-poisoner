@@ -9,24 +9,29 @@ from pytorchexample.shared.config import require_config_string
 app = ServerApp()
 
 
-def _label_flipping_enabled(context: Context) -> bool:
+def _poisoning_flags(context: Context) -> tuple[bool, bool]:
+    """Return (label_flipping_enabled, overlay_enabled) for the configured type."""
     experiment_type = require_config_string(
         context.run_config["experiment-type"],
         "experiment-type",
     )
     if experiment_type == "baseline":
-        return False
+        return False, False
     if experiment_type == "label-flipping":
-        return True
+        return True, False
+    if experiment_type == "overlay":
+        return False, True
     raise ValueError(
-        "experiment-type must be either 'baseline' or 'label-flipping'."
+        "experiment-type must be one of 'baseline', 'label-flipping', or 'overlay'."
     )
 
 
 @app.main()
 def main(grid: Grid, context: Context) -> None:
+    label_flipping_enabled, overlay_enabled = _poisoning_flags(context)
     run_server(
         grid,
         context,
-        label_flipping_enabled=_label_flipping_enabled(context),
+        label_flipping_enabled=label_flipping_enabled,
+        overlay_enabled=overlay_enabled,
     )
