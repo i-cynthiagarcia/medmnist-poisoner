@@ -23,7 +23,11 @@ class BaselineFlowerRegressionTests(unittest.TestCase):
         self.assertIn('serverapp = "pytorchexample.experiments.server_app:app"', contents)
 
     def test_dispatchers_keep_attack_and_aggregation_independent(self):
-        for experiment_type, poisoned in (("baseline", False), ("label-flipping", True)):
+        for experiment_type, label_flip_expected, overlay_expected in (
+            ("baseline", False, False),
+            ("label-flipping", True, False),
+            ("overlay", False, True),
+        ):
             for aggregation in ("fedavg", "median"):
                 with self.subTest(experiment_type=experiment_type, aggregation=aggregation):
                     context = Mock()
@@ -39,15 +43,21 @@ class BaselineFlowerRegressionTests(unittest.TestCase):
                         experiment_client_app.train(message, context)
                         experiment_server_app.main(grid, context)
                     train.assert_called_once_with(
-                        message, context, label_flipping_enabled=poisoned
+                        message,
+                        context,
+                        label_flipping_enabled=label_flip_expected,
+                        overlay_enabled=overlay_expected,
                     )
                     server.assert_called_once_with(
-                        grid, context, label_flipping_enabled=poisoned
+                        grid,
+                        context,
+                        label_flipping_enabled=label_flip_expected,
+                        overlay_enabled=overlay_expected,
                     )
 
     def test_dispatchers_reject_unknown_experiment_type(self):
         context = Mock()
-        context.run_config = {"experiment-type": "overlay"}
+        context.run_config = {"experiment-type": "bogus-type"}
         with self.assertRaises(ValueError):
             experiment_client_app.train(Mock(), context)
         with self.assertRaises(ValueError):
