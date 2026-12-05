@@ -1,5 +1,67 @@
 # Defense results
 
+## Median defense vs. overlay attack: OrganAMNIST
+
+The OrganAMNIST validation-only comparison completed all 20 conditions for
+seeds 42-46: FedAvg and coordinate-wise median, each clean and with four of
+20 clients overlay-poisoned. See
+[poisoning_results.md](poisoning_results.md) for the overlay attack's patch
+configuration and verification; unlike label flipping, overlay poisoning does
+not change any labels. Every record reports five complete rounds, 20
+successful replies per round, no client failures, finite metrics and
+parameters, and a valid run. All five round checkpoints and the final model
+are present for every condition. Test evaluation was disabled.
+
+The FedAvg clean and poisoned records are the existing attack-verification
+records in
+[`results/poisoning/overlay/generation-v3/protocol-v1/run-1/`](results/poisoning/overlay/generation-v3/protocol-v1/run-1/);
+they are reused here rather than rerun. The median clean and poisoned records
+are in
+[`results/defense/generation-v2/protocol-v1/run-1/median/organamnist/`](results/defense/generation-v2/protocol-v1/run-1/median/organamnist/),
+with matching checkpoints under the parallel
+[`models/`](models/defense/generation-v2/protocol-v1/run-1/median/organamnist/)
+directory.
+
+### Round-5 outcomes
+
+Overlay poisoning does not flip labels, so there is no targeted
+source-to-target error to report here; the comparison uses overall accuracy.
+The attack-effect difference is
+`(median poisoned - median clean) - (FedAvg poisoned - FedAvg clean)`;
+positive favors median.
+
+| Seed | FedAvg clean | FedAvg poisoned | FedAvg change | Median clean | Median poisoned | Median change | Attack-effect difference |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 79.34% | 79.11% | -0.23 pp | 78.15% | 78.62% | +0.46 pp | +0.69 pp |
+| 43 | 77.55% | 74.67% | -2.88 pp | 84.75% | 82.33% | -2.42 pp | +0.46 pp |
+| 44 | 74.69% | 61.38% | -13.31 pp | 78.39% | 76.15% | -2.23 pp | +11.08 pp |
+| 45 | 76.11% | 74.26% | -1.85 pp | 79.90% | 83.19% | +3.30 pp | +5.15 pp |
+| 46 | 80.82% | 81.50% | +0.68 pp | 81.44% | 75.67% | -5.76 pp | -6.44 pp |
+| **Mean** | **77.70%** | **74.18%** | **-3.52 pp** | **80.52%** | **79.19%** | **-1.33 pp** | **+2.19 pp** |
+
+Values are rounded independently; means and changes use unrounded values.
+Changes and the attack-effect difference use sample standard deviation across
+the five paired seeds; clean and poisoned columns use population standard
+deviation (FedAvg clean 2.19 pp, FedAvg poisoned 6.96 pp, median clean 2.42
+pp, median poisoned 3.09 pp; change sample SD is 5.65 pp for FedAvg and 3.40
+pp for median, and 6.47 pp for the attack-effect difference).
+
+The mean attack-effect difference was **+2.19 pp**, favoring median on four of
+five seeds. The benefit was largest on seed 44, where FedAvg's -13.31 pp
+attack change shrank to -2.23 pp under median, an +11.08 pp improvement on the
+single worst-case seed. Seed 46 moved the other way: FedAvg's attack change
+was +0.68 pp (poisoning slightly improved accuracy on that seed), while
+median's was -5.76 pp, a -6.44 pp swing against median on that seed. Median's
+mean clean accuracy was also 2.82 pp higher than FedAvg's on this five-seed
+set (80.52% vs. 77.70%), driven mostly by seed 43 (84.75% vs. 77.55%); this
+clean-accuracy gap is larger than seen in the label-flipping comparisons
+above and should not be read as a general property of median aggregation.
+
+These are five seeds on one dataset, one attacker fraction (4 of 20 clients)
+and one patch configuration (6x6 px, full intensity); they do not establish a
+general robustness claim and should not be pooled with the label-flipping
+comparisons elsewhere in this document.
+
 ## OrganCMNIST and OrganSMNIST: matched 40-run comparisons
 
 Each validation-only comparison completed all 40 fresh conditions: seeds
