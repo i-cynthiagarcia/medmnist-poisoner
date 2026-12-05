@@ -1,0 +1,1430 @@
+{
+  "run_id": 2614381385039835454,
+  "generation_id": "generation-v2",
+  "protocol_id": "protocol-v1",
+  "execution_id": "run-1",
+  "dataset": "organamnist",
+  "experiment": "median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000",
+  "status": "completed",
+  "training_mode": "federated_overlay_poisoning",
+  "model_type": "federated_aggregate",
+  "model_artifact": "models/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/seed-42_run-2614381385039835454.pt",
+  "aggregation": "coordinate-wise median",
+  "artifact_layout": "aggregation_subdirectories",
+  "aggregation_id": "median",
+  "seed": 42,
+  "loss_aggregation": "per_image",
+  "configuration": {
+    "clients": 20,
+    "client_models": {
+      "count": 20,
+      "training_data": "uniform_partition",
+      "weights_saved": false
+    },
+    "federated_rounds": 5,
+    "local_epochs": 1,
+    "learning_rate": 0.1,
+    "batch_size": 32,
+    "fraction_evaluate": 0.0,
+    "require_complete_round": true,
+    "median_rule": "coordinate-wise; even count averages two middle values",
+    "aggregation_client_weighting": "equal_clients",
+    "overlay": {
+      "type": "overlay_feature_poisoning",
+      "patch_location": "bottom_right_corner",
+      "patch_size_px": 6,
+      "intensity": 1.0,
+      "num_poisoned_clients": 4,
+      "poisoned_client_ids": [
+        2,
+        14,
+        15,
+        18
+      ],
+      "fraction_of_images_modified_per_poisoned_client": 1.0,
+      "labels_modified": false,
+      "client_selection": "seeded_random_without_replacement",
+      "note": "Only the image changes; the label and validation data do not. This is not a backdoor attack: the patch does not try to make the model predict one specific class."
+    }
+  },
+  "metrics": {
+    "class_names": [
+      "bladder",
+      "femur-left",
+      "femur-right",
+      "heart",
+      "kidney-left",
+      "kidney-right",
+      "liver",
+      "lung-left",
+      "lung-right",
+      "pancreas",
+      "spleen"
+    ],
+    "confusion_matrix_axes": {
+      "rows": "true_class",
+      "columns": "predicted_class"
+    },
+    "validation_by_round": {
+      "0": {
+        "loss": 2.4063487578165623,
+        "accuracy": 0.08180557695270374,
+        "per_class": {
+          "bladder": {
+            "precision": 0.005689900426742532,
+            "recall": 0.06230529595015576,
+            "f1": 0.010427528675703858,
+            "support": 321
+          },
+          "femur-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 233
+          },
+          "femur-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 225
+          },
+          "heart": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 392
+          },
+          "kidney-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 568
+          },
+          "kidney-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 637
+          },
+          "liver": {
+            "precision": 0.18282647584973166,
+            "recall": 0.494675701839303,
+            "f1": 0.2669801462904911,
+            "support": 1033
+          },
+          "lung-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1033
+          },
+          "lung-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1009
+          },
+          "pancreas": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 529
+          },
+          "spleen": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 511
+          }
+        },
+        "confusion_matrix": [
+          [
+            20,
+            0,
+            0,
+            1,
+            0,
+            0,
+            300,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            219,
+            0,
+            0,
+            0,
+            0,
+            0,
+            14,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            207,
+            0,
+            0,
+            0,
+            0,
+            0,
+            14,
+            0,
+            0,
+            4,
+            0
+          ],
+          [
+            137,
+            0,
+            0,
+            0,
+            0,
+            0,
+            190,
+            0,
+            0,
+            65,
+            0
+          ],
+          [
+            323,
+            0,
+            0,
+            0,
+            0,
+            0,
+            227,
+            0,
+            0,
+            18,
+            0
+          ],
+          [
+            202,
+            0,
+            0,
+            1,
+            0,
+            0,
+            434,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            514,
+            0,
+            0,
+            7,
+            0,
+            0,
+            511,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            589,
+            0,
+            0,
+            0,
+            0,
+            0,
+            384,
+            0,
+            0,
+            60,
+            0
+          ],
+          [
+            797,
+            0,
+            0,
+            0,
+            0,
+            0,
+            197,
+            0,
+            0,
+            15,
+            0
+          ],
+          [
+            172,
+            0,
+            0,
+            0,
+            0,
+            0,
+            357,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            335,
+            0,
+            0,
+            0,
+            0,
+            0,
+            167,
+            0,
+            0,
+            9,
+            0
+          ]
+        ]
+      },
+      "1": {
+        "loss": 2.0854715627324434,
+        "accuracy": 0.3489446926513634,
+        "per_class": {
+          "bladder": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 321
+          },
+          "femur-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 233
+          },
+          "femur-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 225
+          },
+          "heart": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 392
+          },
+          "kidney-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 568
+          },
+          "kidney-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 637
+          },
+          "liver": {
+            "precision": 0.2014430577223089,
+            "recall": 1.0,
+            "f1": 0.3353351728615484,
+            "support": 1033
+          },
+          "lung-left": {
+            "precision": 0.9861687413554634,
+            "recall": 0.6902226524685382,
+            "f1": 0.8120728929384965,
+            "support": 1033
+          },
+          "lung-right": {
+            "precision": 1.0,
+            "recall": 0.514370664023786,
+            "f1": 0.6793193717277487,
+            "support": 1009
+          },
+          "pancreas": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 529
+          },
+          "spleen": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 511
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            314,
+            4,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            233,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            225,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            392,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            568,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            637,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1033,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            230,
+            713,
+            0,
+            0,
+            90
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            456,
+            6,
+            519,
+            0,
+            22
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            529,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            511,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "2": {
+        "loss": 2.014840670973361,
+        "accuracy": 0.32860884301340315,
+        "per_class": {
+          "bladder": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 321
+          },
+          "femur-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 233
+          },
+          "femur-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 225
+          },
+          "heart": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 392
+          },
+          "kidney-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 568
+          },
+          "kidney-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 637
+          },
+          "liver": {
+            "precision": 0.22598993655655217,
+            "recall": 1.0,
+            "f1": 0.36866523911491794,
+            "support": 1033
+          },
+          "lung-left": {
+            "precision": 0.9920634920634921,
+            "recall": 0.2420135527589545,
+            "f1": 0.3891050583657588,
+            "support": 1033
+          },
+          "lung-right": {
+            "precision": 0.847457627118644,
+            "recall": 0.8424182358771061,
+            "f1": 0.8449304174950297,
+            "support": 1009
+          },
+          "pancreas": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 529
+          },
+          "spleen": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 511
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            268,
+            2,
+            0,
+            1,
+            50
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            232,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            225,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            390,
+            0,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            568,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            637,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1033,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            65,
+            250,
+            151,
+            0,
+            567
+          ],
+          [
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            138,
+            0,
+            850,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            504,
+            0,
+            2,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            511,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "3": {
+        "loss": 1.4225065037091622,
+        "accuracy": 0.5823447850870436,
+        "per_class": {
+          "bladder": {
+            "precision": 0.6862745098039216,
+            "recall": 0.6542056074766355,
+            "f1": 0.6698564593301435,
+            "support": 321
+          },
+          "femur-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 233
+          },
+          "femur-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 225
+          },
+          "heart": {
+            "precision": 1.0,
+            "recall": 0.06377551020408163,
+            "f1": 0.11990407673860912,
+            "support": 392
+          },
+          "kidney-left": {
+            "precision": 0.27709861450692747,
+            "recall": 0.5985915492957746,
+            "f1": 0.3788300835654596,
+            "support": 568
+          },
+          "kidney-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 637
+          },
+          "liver": {
+            "precision": 0.508646998982706,
+            "recall": 0.968054211035818,
+            "f1": 0.6668889629876625,
+            "support": 1033
+          },
+          "lung-left": {
+            "precision": 0.9941927990708479,
+            "recall": 0.8286544046466602,
+            "f1": 0.9039070749736009,
+            "support": 1033
+          },
+          "lung-right": {
+            "precision": 0.9618239660657476,
+            "recall": 0.8989098116947473,
+            "f1": 0.9293032786885246,
+            "support": 1009
+          },
+          "pancreas": {
+            "precision": 0.7948164146868251,
+            "recall": 0.6956521739130435,
+            "f1": 0.7419354838709677,
+            "support": 529
+          },
+          "spleen": {
+            "precision": 0.10586552217453506,
+            "recall": 0.14481409001956946,
+            "f1": 0.12231404958677686,
+            "support": 511
+          }
+        },
+        "confusion_matrix": [
+          [
+            210,
+            0,
+            0,
+            0,
+            45,
+            0,
+            11,
+            4,
+            0,
+            33,
+            18
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            83,
+            0,
+            7,
+            0,
+            0,
+            10,
+            133
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            173,
+            0,
+            27,
+            0,
+            0,
+            2,
+            23
+          ],
+          [
+            0,
+            0,
+            0,
+            25,
+            209,
+            1,
+            9,
+            0,
+            0,
+            0,
+            148
+          ],
+          [
+            16,
+            0,
+            0,
+            0,
+            340,
+            0,
+            158,
+            0,
+            0,
+            1,
+            53
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            108,
+            0,
+            443,
+            0,
+            0,
+            13,
+            72
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            1000,
+            0,
+            0,
+            7,
+            21
+          ],
+          [
+            18,
+            0,
+            0,
+            0,
+            16,
+            0,
+            0,
+            856,
+            35,
+            5,
+            103
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            28,
+            0,
+            60,
+            1,
+            907,
+            0,
+            3
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            103,
+            0,
+            1,
+            368,
+            51
+          ],
+          [
+            45,
+            0,
+            0,
+            0,
+            220,
+            0,
+            148,
+            0,
+            0,
+            24,
+            74
+          ]
+        ]
+      },
+      "4": {
+        "loss": 1.0626666712992328,
+        "accuracy": 0.6629178863041134,
+        "per_class": {
+          "bladder": {
+            "precision": 0.38872832369942195,
+            "recall": 0.838006230529595,
+            "f1": 0.5310957551826259,
+            "support": 321
+          },
+          "femur-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 233
+          },
+          "femur-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 225
+          },
+          "heart": {
+            "precision": 0.9967532467532467,
+            "recall": 0.7831632653061225,
+            "f1": 0.8771428571428571,
+            "support": 392
+          },
+          "kidney-left": {
+            "precision": 0.35802469135802467,
+            "recall": 0.7147887323943662,
+            "f1": 0.47708578143360747,
+            "support": 568
+          },
+          "kidney-right": {
+            "precision": 0.1875,
+            "recall": 0.004709576138147566,
+            "f1": 0.009188361408882082,
+            "support": 637
+          },
+          "liver": {
+            "precision": 0.7479734708916728,
+            "recall": 0.9825750242013552,
+            "f1": 0.8493723849372384,
+            "support": 1033
+          },
+          "lung-left": {
+            "precision": 0.9957537154989384,
+            "recall": 0.9080348499515973,
+            "f1": 0.949873417721519,
+            "support": 1033
+          },
+          "lung-right": {
+            "precision": 0.9858695652173913,
+            "recall": 0.8989098116947473,
+            "f1": 0.9403836184551582,
+            "support": 1009
+          },
+          "pancreas": {
+            "precision": 0.9407665505226481,
+            "recall": 0.5103969754253308,
+            "f1": 0.6617647058823529,
+            "support": 529
+          },
+          "spleen": {
+            "precision": 0.2251497005988024,
+            "recall": 0.3679060665362035,
+            "f1": 0.27934621099554235,
+            "support": 511
+          }
+        },
+        "confusion_matrix": [
+          [
+            269,
+            0,
+            0,
+            0,
+            10,
+            1,
+            9,
+            0,
+            0,
+            9,
+            23
+          ],
+          [
+            37,
+            0,
+            0,
+            0,
+            89,
+            3,
+            1,
+            0,
+            0,
+            0,
+            103
+          ],
+          [
+            27,
+            0,
+            0,
+            0,
+            132,
+            2,
+            2,
+            0,
+            0,
+            0,
+            62
+          ],
+          [
+            0,
+            0,
+            0,
+            307,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            85
+          ],
+          [
+            50,
+            0,
+            0,
+            0,
+            406,
+            0,
+            10,
+            0,
+            0,
+            1,
+            101
+          ],
+          [
+            25,
+            0,
+            0,
+            0,
+            348,
+            3,
+            198,
+            0,
+            0,
+            1,
+            62
+          ],
+          [
+            13,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1015,
+            0,
+            0,
+            0,
+            5
+          ],
+          [
+            16,
+            0,
+            0,
+            0,
+            16,
+            1,
+            0,
+            938,
+            13,
+            0,
+            49
+          ],
+          [
+            11,
+            0,
+            0,
+            0,
+            48,
+            6,
+            17,
+            4,
+            907,
+            0,
+            16
+          ],
+          [
+            50,
+            0,
+            0,
+            0,
+            0,
+            0,
+            68,
+            0,
+            0,
+            270,
+            141
+          ],
+          [
+            194,
+            0,
+            0,
+            1,
+            85,
+            0,
+            37,
+            0,
+            0,
+            6,
+            188
+          ]
+        ]
+      },
+      "5": {
+        "loss": 0.7840977705345924,
+        "accuracy": 0.7861654598675089,
+        "per_class": {
+          "bladder": {
+            "precision": 0.6291866028708134,
+            "recall": 0.8193146417445483,
+            "f1": 0.7117726657645468,
+            "support": 321
+          },
+          "femur-left": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 233
+          },
+          "femur-right": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 225
+          },
+          "heart": {
+            "precision": 1.0,
+            "recall": 0.8954081632653061,
+            "f1": 0.9448183041722745,
+            "support": 392
+          },
+          "kidney-left": {
+            "precision": 0.5925925925925926,
+            "recall": 0.7887323943661971,
+            "f1": 0.676737160120846,
+            "support": 568
+          },
+          "kidney-right": {
+            "precision": 0.7286689419795221,
+            "recall": 0.6703296703296703,
+            "f1": 0.6982829108748978,
+            "support": 637
+          },
+          "liver": {
+            "precision": 0.8910369068541301,
+            "recall": 0.9816069699903195,
+            "f1": 0.9341317365269461,
+            "support": 1033
+          },
+          "lung-left": {
+            "precision": 0.9979736575481256,
+            "recall": 0.9535333978702807,
+            "f1": 0.9752475247524753,
+            "support": 1033
+          },
+          "lung-right": {
+            "precision": 0.996742671009772,
+            "recall": 0.9098116947472745,
+            "f1": 0.9512953367875647,
+            "support": 1009
+          },
+          "pancreas": {
+            "precision": 0.881578947368421,
+            "recall": 0.7599243856332704,
+            "f1": 0.8162436548223351,
+            "support": 529
+          },
+          "spleen": {
+            "precision": 0.3359908883826879,
+            "recall": 0.5772994129158513,
+            "f1": 0.42476601871850256,
+            "support": 511
+          }
+        },
+        "confusion_matrix": [
+          [
+            263,
+            0,
+            0,
+            0,
+            2,
+            10,
+            4,
+            0,
+            0,
+            16,
+            26
+          ],
+          [
+            28,
+            0,
+            0,
+            0,
+            51,
+            24,
+            0,
+            0,
+            0,
+            1,
+            129
+          ],
+          [
+            32,
+            0,
+            0,
+            0,
+            67,
+            50,
+            0,
+            0,
+            0,
+            0,
+            76
+          ],
+          [
+            0,
+            0,
+            0,
+            351,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            39
+          ],
+          [
+            7,
+            0,
+            0,
+            0,
+            448,
+            23,
+            0,
+            0,
+            0,
+            0,
+            90
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            87,
+            427,
+            46,
+            0,
+            0,
+            4,
+            70
+          ],
+          [
+            11,
+            0,
+            0,
+            0,
+            0,
+            3,
+            1014,
+            0,
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            4,
+            3,
+            0,
+            985,
+            3,
+            0,
+            38
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            30,
+            10,
+            15,
+            2,
+            918,
+            0,
+            34
+          ],
+          [
+            9,
+            0,
+            0,
+            0,
+            0,
+            0,
+            42,
+            0,
+            0,
+            402,
+            76
+          ],
+          [
+            65,
+            0,
+            0,
+            0,
+            65,
+            36,
+            17,
+            0,
+            0,
+            33,
+            295
+          ]
+        ]
+      }
+    },
+    "test_final": null,
+    "confusion_matrix_plots": {
+      "validation_by_round": {
+        "0": "results/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/plots/seed-42_run-2614381385039835454/validation-round-000.png",
+        "1": "results/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/plots/seed-42_run-2614381385039835454/validation-round-001.png",
+        "2": "results/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/plots/seed-42_run-2614381385039835454/validation-round-002.png",
+        "3": "results/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/plots/seed-42_run-2614381385039835454/validation-round-003.png",
+        "4": "results/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/plots/seed-42_run-2614381385039835454/validation-round-004.png",
+        "5": "results/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/plots/seed-42_run-2614381385039835454/validation-round-005.png"
+      },
+      "validation_final_recomputed": null,
+      "test_final": null
+    }
+  },
+  "round_checkpoints": {
+    "1": "models/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/checkpoints/seed-42_run-2614381385039835454/round-001.pt",
+    "2": "models/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/checkpoints/seed-42_run-2614381385039835454/round-002.pt",
+    "3": "models/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/checkpoints/seed-42_run-2614381385039835454/round-003.pt",
+    "4": "models/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/checkpoints/seed-42_run-2614381385039835454/round-004.pt",
+    "5": "models/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/checkpoints/seed-42_run-2614381385039835454/round-005.pt"
+  },
+  "partition_manifest": "results/defense/generation-v2/protocol-v1/run-1/median/organamnist/median_overlay_r5_e1_lr0p100_clients4_patch6_i1p000/partition-seed-42_run-2614381385039835454.json",
+  "client_train_metrics": {
+    "1": {
+      "train_loss": 2.0657560840938483
+    },
+    "2": {
+      "train_loss": 1.7709085874330397
+    },
+    "3": {
+      "train_loss": 1.5447686371960982
+    },
+    "4": {
+      "train_loss": 1.2781476270220857
+    },
+    "5": {
+      "train_loss": 1.06602814722791
+    }
+  },
+  "training_results": {
+    "received_results_by_round": {
+      "1": 20,
+      "2": 20,
+      "3": 20,
+      "4": 20,
+      "5": 20
+    },
+    "client_failures_by_round": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0
+    },
+    "metrics_finite": true,
+    "model_parameters_finite": true,
+    "valid_run": true
+  }
+}
