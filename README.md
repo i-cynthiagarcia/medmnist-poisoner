@@ -45,11 +45,12 @@ Research Questions:
   - Protocol-v3: Factorial matrix 1,2,4,8 attackers × 4 flip fractions (OrganAMNIST, 10 seeds; 3 known numerical instabilities at 4-attacker level)
   - Protocol-v4: Stability pilot (OrganCMNIST/OrganSMNIST, confirming same training settings handle the extreme attack conditions)
   - Protocol-v5: Full factorial matrices (OrganCMNIST 223 run records including partial attempts, OrganSMNIST 170 run records; 10 seeds each in the complete matrices)
+- ✅ **Overlay feature-poisoning attack** (generation-v3, protocol-v1) — a 20%-client 6x6 bright-patch attack evaluated across five seeds (42–46) on OrganAMNIST; mean final-round accuracy change -3.52 pp under FedAvg
 
 **Current milestone:**
 - Label-flipping runs are preserved for defense evaluation; OrganAMNIST protocol-v3 analysis remains subject to three invalid cells
 - 507 valid unique condition-seed cells across three datasets (OrganAMNIST: 167 from protocol-v3, OrganCMNIST: 170 from protocol-v5, OrganSMNIST: 170 from protocol-v5)
-- Poisoning results and models are separated into `flipping` and `overlay` directories. The overlay feature-poisoning attack (generation-v3, protocol-v1) is complete: a 20%-client 6x6 bright-patch attack evaluated across five seeds (42–46) on OrganAMNIST, with mean final-round accuracy change -3.52 pp under FedAvg.
+- Poisoning results and models are separated into `flipping` and `overlay` directories.
 - The [median-vs-overlay defense comparison](quickstart-pytorch/defense_results.md#median-defense-vs-overlay-attack-organamnist) (generation-v2, protocol-v1) completed all 20 conditions for the same five seeds; median reduced the mean attack-effect difference by 2.19 pp relative to FedAvg, concentrated on the single worst-case seed (+11.08 pp), with one seed favoring FedAvg instead.
 - Exploratory validation-only defense comparison completed for the four-client, 100%-flip OrganAMNIST attack. All ten median attack runs are valid, but only nine have completed median-clean controls; the comparison also reuses historical FedAvg records without source/environment manifests.
 - The frozen 40-run OrganAMNIST comparison at learning rate 0.01 completed with no failed conditions. Both aggregations passed the 75% mean clean-accuracy floor; median had a 17.82 pp smaller mean attack-induced targeted-error increase.
