@@ -50,12 +50,11 @@ existing findings, using this protocol's positive-favors-median sign:
 flipping), **+7.93 pp** (OrganSMNIST label flipping), and **+2.19 pp**
 (OrganAMNIST overlay). Investigate any mismatch before opening test results.
 
-The completed validation rehearsal is saved in `rehearsal-val/`. To rebuild the
-manifest and repeat the rehearsal from `quickstart-pytorch/`, use a new output
+The completed validation rehearsal is saved in `rehearsal-val/`. To repeat the rehearsal using the committed
+manifest from `quickstart-pytorch/`, use a new output
 directory:
 
 ```bash
-python build_frozen_evaluation_manifest.py
 python evaluate_frozen_checkpoints.py \
   --manifest evaluation/manifest-v1.json \
   --split val \
@@ -69,18 +68,18 @@ python summarize_frozen_evaluation.py \
   --output evaluation/rehearsal-val-repeat/summary.md
 ```
 
-Only after the validation gate passes, evaluate the same manifest on test:
+After validation passes, score the same manifest on test in a fresh directory. The published reference is in `evaluation/final-test/`.
 
 ```bash
 python evaluate_frozen_checkpoints.py \
   --manifest evaluation/manifest-v1.json \
   --split test \
-  --output-dir evaluation/final-test
+  --output-dir evaluation/final-test-repeat
 python summarize_frozen_evaluation.py \
   --manifest evaluation/manifest-v1.json \
-  --results-dir evaluation/final-test \
+  --results-dir evaluation/final-test-repeat \
   --split test \
-  --output evaluation/final-test/summary.md
+  --output evaluation/final-test-repeat/summary.md
 ```
 
 Do not select or retune models from test results. Keep evaluation output
