@@ -1,6 +1,11 @@
 
 # Flower Federated Learning Baselines
 
+The separate [frozen final test evaluation](defense_results.md#frozen-final-test-evaluation)
+includes clean FedAvg and median controls for each evaluated attack comparison.
+It does not evaluate the full baseline sweep below; its results must not be
+treated as test results for all baseline configurations.
+
 ## Current Reference: Complete Clean Baseline (generation-v3 / protocol-v1)
 
 **Status:** The `run-4` execution contains 105 valid federated runs, with 5 seeds (42, 43, 44, 45, 46) for every tested configuration and dataset. No failed or incomplete federated runs need to be redone.
@@ -71,7 +76,7 @@ The original invalid run-4 records are:
 | OrganCMNIST | 5 | 3 | 0.1 | 42, 43, 44, 45, 46 |
 | OrganSMNIST | 5 | 3 | 0.1 | 42, 43, 44, 45, 46 |
 
-These are the best mean validation-accuracy settings among the seven tested configurations per dataset, not estimates of globally optimal settings. Keep each dataset's configuration fixed across its clean and poisoned runs; do not retune settings per attack condition. The shared validation set informed this selection, so reserve the test split for final evaluation after the protocol is locked.
+These are the best mean validation-accuracy settings among the seven tested configurations per dataset, not estimates of globally optimal settings. Keep each dataset's configuration fixed across its clean and poisoned runs; do not retune settings per attack condition. The shared validation set informed this selection; the later frozen test evaluation is reported separately.
 
 ### OrganAMNIST selected-setting seed extension
 
@@ -159,7 +164,7 @@ Accuracy is the mean final-round validation accuracy across five seeds; “±”
 | OrganCMNIST | 5 | 3 | 0.1 | 42–46 |
 | OrganSMNIST | 5 | 3 | 0.1 | 42–46 |
 
-These were the best mean validation-accuracy settings among the seven tested configurations for each dataset, not estimates of globally optimal settings. The Generation-v3 sweep above confirms the same settings. Keep each dataset's configuration fixed across its clean and poisoned runs; do not retune settings per attack condition. The shared validation set was used for this selection, so final test evaluation remains reserved until the protocol is locked.
+These were the best mean validation-accuracy settings among the seven tested configurations for each dataset, not estimates of globally optimal settings. The Generation-v3 sweep above confirms the same settings. Keep each dataset's configuration fixed across its clean and poisoned runs; do not retune settings per attack condition. The shared validation set was used for this selection; the later frozen test evaluation is reported separately.
 
 ### Why earlier results are not comparable
 
@@ -273,6 +278,6 @@ Increasing local epochs from 1 to 3 at 5 rounds and learning rate 0.1 improved m
 ## Next Steps
 - Define one poisoning method and its parameters precisely, then change one poisoning factor at a time while holding the clean training setup, seeds, and client partitions fixed.
 - Compare poisoned runs to their matching clean runs by seed; record accuracy and loss, and add per-class metrics/confusion matrices or attack success rate when relevant.
-- After attack and defense settings are fixed, evaluate the selected final conditions on the test set without using test results for further tuning.
+- The selected final conditions have been evaluated on test; do not use the test results for further tuning.
 - For any additional dataset, establish a separate clean baseline; do not assume the Organ dataset settings transfer unchanged.
 - Do not interpret the selected settings as universally optimal; they are the best observed validation configurations in this finite grid.

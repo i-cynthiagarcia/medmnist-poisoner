@@ -5,6 +5,17 @@ high-level findings across all three Organ datasets. The per-run JSON records ar
 metrics, partition manifests, and artifact paths. Clean federated controls are
 documented separately in [baseline_results.md](baseline_results.md).
 
+## Frozen final test evaluation
+
+The saved models from the final label-flipping and overlay comparisons have
+been evaluated on the original, correctly labeled test splits. No attack was
+applied at test time. The paired FedAvg and median findings, including
+kidney-left targeted error and recall, are reported in
+[defense_results.md](defense_results.md#frozen-final-test-evaluation), with
+per-seed values in the [test summary](evaluation/final-test/summary.md).
+The historical poisoning matrices below remain validation analyses; they
+were not all evaluated on test.
+
 ## Experiment Completion Summary
 
 The planned label-flipping matrices across OrganAMNIST, OrganCMNIST, and
@@ -19,8 +30,8 @@ Results and models now live under `results/poisoning/flipping/` and
 `models/poisoning/flipping/`. The earlier `poisoning/generation-v3/` trees
 were moved there and embedded artifact paths updated; protocol IDs, experiment
 settings, and measurements are unchanged. Git history retains the original
-records and paths. Overlay has a separate reserved namespace and no recorded
-protocol or results yet.
+records and paths. Overlay has its own namespace, with OrganAMNIST attack
+records under `results/poisoning/overlay/generation-v3/protocol-v1/run-1/`.
 
 For future reruns, preserve the code commit, any local changes, and dependency
 versions alongside the execution. The current runner does not automatically
@@ -741,8 +752,9 @@ same-protocol estimate. The successful cells have not all been repeated with
 the exact same seed/configuration; these results support cross-seed and
 cross-dataset consistency, not bit-for-bit run repeatability. Keep these
 result and model directories unchanged as the baseline for defense work.
-Continue to use validation for development and reserve test evaluation until
-the defense protocol and analysis are locked.
+These matrix analyses used validation. The subsequently frozen defense
+comparison has now been evaluated on test; do not use its test results to tune
+training settings.
 
 To reproduce either protocol-v5 matrix in a new execution, run from
 `quickstart-pytorch/`:
