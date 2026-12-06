@@ -339,10 +339,15 @@ evaluate the final model once on the official test split; those metrics are
 recorded separately from per-round validation metrics. Do not use test metrics
 to select training settings.
 
-For the frozen final evaluation of the existing label-flipping and overlay
-models, use the evaluation-only manifest and checkpoint evaluator described in
-[evaluation/protocol-v1.md](evaluation/protocol-v1.md). This scores the saved
-round-five weights without launching another Flower run.
+The frozen final evaluation of the existing label-flipping and overlay models
+has completed on the original test splits. The evaluation-only manifest and
+checkpoint evaluator are described in [evaluation/protocol-v1.md](evaluation/protocol-v1.md);
+they score saved round-five weights without launching another Flower run.
+See the [test findings](defense_results.md#frozen-final-test-evaluation), the
+[per-seed summary](evaluation/final-test/summary.md), and the individual JSON
+metrics in [evaluation/final-test/](evaluation/final-test/). Results describe
+the specified comparisons, not general robustness, and must not be used to
+retune training settings.
 
 ### Run Overlay Poisoning Experiments
 
@@ -531,8 +536,9 @@ echo "Final exit status: $status"
 ```
 
 If a different setting is chosen, do not run this command as written;
-evaluate the revised candidate under a new protocol before freezing it. Keep
-test evaluation disabled until a separate test-evaluation decision is made.
+evaluate the revised candidate under a new protocol before freezing it. The
+historical run used validation only; the subsequently frozen comparison has
+been evaluated on test as described above.
 
 #### OrganCMNIST and OrganSMNIST defense pilots
 

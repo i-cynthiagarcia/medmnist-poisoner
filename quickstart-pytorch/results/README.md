@@ -60,10 +60,16 @@ Existing label-flipping results and models, including their clean controls and
 partial or failed attempts, were moved from `poisoning/generation-v3/` to
 `poisoning/flipping/generation-v3/`. Embedded artifact paths were updated;
 experiment parameters, metrics, and protocol IDs did not change. The original
-paths and records remain available in Git history. Overlay is reserved for
-future work; no overlay protocol or results are implied by its directory.
+paths and records remain available in Git history. The OrganAMNIST overlay
+attack records are in `poisoning/overlay/generation-v3/protocol-v1/run-1/`.
 
 ## Defense results
+
+The [frozen final test summary](../evaluation/final-test/summary.md) and
+individual evaluation records are kept in `../evaluation/final-test/`,
+separate from the original training records. The
+[defense results](../defense_results.md#frozen-final-test-evaluation)
+describe both label-flipping and overlay comparisons.
 
 Reproducible tables and figures for the completed frozen 0.01 comparisons
 are described in [analysis/README.md](../analysis/README.md); generated

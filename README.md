@@ -37,6 +37,29 @@ Research Questions:
 
 ## Status
 
+**Frozen final test evaluation:** Completed for 140 saved round-five models on
+the original, correctly labeled test splits. No label flips or overlays were
+applied at test time. Within each seed, the analysis compares clean and
+attacked FedAvg with clean and attacked coordinate-wise median:
+
+| Comparison | Seeds | Mean paired effect favoring median |
+|---|---|---:|
+| Label flipping · OrganAMNIST | 42–51 | +13.24 pp |
+| Label flipping · OrganCMNIST | 42–51 | +6.13 pp |
+| Label flipping · OrganSMNIST | 42–51 | +3.88 pp |
+| Overlay · OrganAMNIST | 42–46 | +0.73 pp |
+
+For label flipping, the effect is FedAvg's attack-induced increase in
+kidney-left → kidney-right error minus median's increase. For overlay, it is
+median's attacked-minus-clean accuracy change minus FedAvg's. Values are
+paired by seed and calculated before rounding; positive favors median. Results
+are specific to these settings, and the five-seed overlay effects include
+seeds favoring FedAvg. Earlier code repeatedly evaluated the test split;
+selection based on those earlier metrics would pose a leakage risk, as noted
+in the [baseline history](quickstart-pytorch/baseline_results.md#why-earlier-results-are-not-comparable).
+See the [final test results](quickstart-pytorch/defense_results.md#frozen-final-test-evaluation)
+and [per-seed summary](quickstart-pytorch/evaluation/final-test/summary.md).
+
 **Completed Baselines:**
 - ✅ **Clean federated baseline** (generation-v3, protocol-v1) — 105 runs across OrganAMNIST, OrganCMNIST, and OrganSMNIST with 5 seeds each; best configurations identified per dataset with seed extensions (42–51)
 - ✅ **Label-flipping experiment executions** (generation-v3, protocols v1–v5) — 659 run records and 660 partition manifests across the three datasets:
@@ -45,23 +68,24 @@ Research Questions:
   - Protocol-v3: Factorial matrix 1,2,4,8 attackers × 4 flip fractions (OrganAMNIST, 10 seeds; 3 known numerical instabilities at 4-attacker level)
   - Protocol-v4: Stability pilot (OrganCMNIST/OrganSMNIST, confirming same training settings handle the extreme attack conditions)
   - Protocol-v5: Full factorial matrices (OrganCMNIST 223 run records including partial attempts, OrganSMNIST 170 run records; 10 seeds each in the complete matrices)
-- ✅ **Overlay feature-poisoning attack** (generation-v3, protocol-v1) — a 20%-client 6x6 bright-patch attack evaluated across five seeds (42–46) on OrganAMNIST; mean final-round accuracy change -3.52 pp under FedAvg
+- ✅ **Overlay feature-poisoning attack** (generation-v3, protocol-v1) — a 20%-client 6x6 bright-patch attack evaluated across five seeds (42–46) on OrganAMNIST; mean final-round validation accuracy change -3.52 pp under FedAvg
 
 **Current milestone:**
 - Label-flipping runs are preserved for defense evaluation; OrganAMNIST protocol-v3 analysis remains subject to three invalid cells
 - 507 valid unique condition-seed cells across three datasets (OrganAMNIST: 167 from protocol-v3, OrganCMNIST: 170 from protocol-v5, OrganSMNIST: 170 from protocol-v5)
 - Poisoning results and models are separated into `flipping` and `overlay` directories.
-- The [median-vs-overlay defense comparison](quickstart-pytorch/defense_results.md#median-defense-vs-overlay-attack-organamnist) (generation-v2, protocol-v1) completed all 20 conditions for the same five seeds; median reduced the mean attack-effect difference by 2.19 pp relative to FedAvg, concentrated on the single worst-case seed (+11.08 pp), with one seed favoring FedAvg instead.
+- The [median-vs-overlay defense comparison](quickstart-pytorch/defense_results.md#median-defense-vs-overlay-attack-organamnist) (generation-v2, protocol-v1) completed all 20 conditions for the same five seeds; on validation, median preserved 2.19 pp more mean accuracy relative to FedAvg, concentrated on the single worst-case seed (+11.08 pp), with one seed favoring FedAvg instead.
 - Exploratory validation-only defense comparison completed for the four-client, 100%-flip OrganAMNIST attack. All ten median attack runs are valid, but only nine have completed median-clean controls; the comparison also reuses historical FedAvg records without source/environment manifests.
-- The frozen 40-run OrganAMNIST comparison at learning rate 0.01 completed with no failed conditions. Both aggregations passed the 75% mean clean-accuracy floor; median had a 17.82 pp smaller mean attack-induced targeted-error increase.
+- The frozen 40-run OrganAMNIST comparison at learning rate 0.01 completed with no failed conditions. On validation, both aggregations passed the 75% mean clean-accuracy floor; median had a 17.82 pp smaller mean attack-induced targeted-error increase.
 - The planned [OrganAMNIST defense matrix](quickstart-pytorch/defense_results.md#planned-organamnist-attack-matrix) varies poisoned clients and flip rates using the matched 0.01 controls. It retains the documented weak clean recall for some classes and seeds; passing the accuracy floor does not resolve that limitation.
-- OrganCMNIST and OrganSMNIST each completed the [frozen 40-condition comparisons](quickstart-pytorch/defense_results.md#organcmnist-and-organsmnist-matched-40-run-comparisons) with both aggregations passing both mean clean floors. Median reduced the mean attack-induced targeted-error increase by 9.92 pp and 7.93 pp, respectively, versus FedAvg; OrganSMNIST seed 44 favored FedAvg. Attacked kidney-left recall remained low. OrganSMNIST is exploratory: clean femur-right recall averaged 25.05% / 28.00% (FedAvg / median) but was zero for both on five seeds. Femur-right is a quality check, not the kidney-label-flipping target.
+- OrganCMNIST and OrganSMNIST each completed the [frozen 40-condition comparisons](quickstart-pytorch/defense_results.md#organcmnist-and-organsmnist-matched-40-run-comparisons) with both aggregations passing both mean clean floors on validation. Median reduced the validation mean attack-induced targeted-error increase by 9.92 pp and 7.93 pp, respectively, versus FedAvg; OrganSMNIST seed 44 favored FedAvg. Attacked kidney-left recall remained low. OrganSMNIST is exploratory: clean femur-right recall averaged 25.05% / 28.00% (FedAvg / median) but was zero for both on five seeds. Femur-right is a quality check, not the kidney-label-flipping target.
 - The [OrganC/S defense matrices](quickstart-pytorch/defense_results.md#planned-organcmnist-and-organsmnist-attack-matrices) and an [all-dataset sweep launcher](quickstart-pytorch/README.md#all-three-expanded-defense-sweeps) are prepared, not yet run; each dataset requires 300 new attack conditions.
 
 **Documentation:**
 - Detailed baseline results in [quickstart-pytorch/baseline_results.md](quickstart-pytorch/baseline_results.md)
 - Comprehensive poisoning results and protocol progression in [quickstart-pytorch/poisoning_results.md](quickstart-pytorch/poisoning_results.md)
 - Defense pilots and per-seed validation comparisons in [quickstart-pytorch/defense_results.md](quickstart-pytorch/defense_results.md)
+- Final test protocol, model manifest, and results in [quickstart-pytorch/evaluation/](quickstart-pytorch/evaluation/)
 - Quickstart instructions and running experiments in [quickstart-pytorch/README.md](quickstart-pytorch/README.md)
 
 ## References
