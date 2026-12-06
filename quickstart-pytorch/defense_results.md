@@ -1,13 +1,56 @@
 # Defense results
 
+## Frozen final test evaluation
+
+The [frozen protocol](evaluation/protocol-v1.md) evaluated the saved round-five
+models on the original, correctly labeled MedMNIST test splits, with no
+test-time label flips or overlays. The 140 models comprise 40 per dataset for
+label flipping (seeds 42-51) and 20 for the OrganAMNIST overlay comparison
+(seeds 42-46). Each seed retains FedAvg and coordinate-wise median, both clean
+and attacked. The overlay comparison reuses the existing FedAvg models.
+
+For label flipping, targeted error is the percentage of true kidney-left
+images predicted as kidney-right. The paired effect is the FedAvg
+attacked-minus-clean increase minus the median attacked-minus-clean increase;
+positive favors median. The following condition values are seed means.
+
+| Dataset | Method | Clean targeted error | Attacked targeted error | Clean kidney-left recall | Attacked kidney-left recall | FedAvg - median effect |
+|---|---|---:|---:|---:|---:|---:|
+| OrganAMNIST | FedAvg | 8.32% | 27.66% | 49.21% | 10.05% | +13.24 pp |
+| OrganAMNIST | Median | 8.32% | 14.42% | 49.27% | 34.61% | |
+| OrganCMNIST | FedAvg | 16.02% | 33.67% | 32.60% | 4.09% | +6.13 pp |
+| OrganCMNIST | Median | 16.38% | 27.90% | 32.74% | 12.57% | |
+| OrganSMNIST | FedAvg | 18.18% | 32.32% | 16.15% | 0.10% | +3.88 pp |
+| OrganSMNIST | Median | 17.46% | 27.71% | 16.19% | 2.66% | |
+
+For overlay, the paired effect is the median attacked-minus-clean accuracy
+change minus the FedAvg change. Positive favors median.
+
+| Method | Clean accuracy | Attacked accuracy | Attacked - clean |
+|---|---:|---:|---:|
+| FedAvg | 60.09% | 58.45% | -1.64 pp |
+| Median | 62.20% | 61.29% | -0.91 pp |
+
+The mean paired overlay effect was **+0.73 pp**, with seeds 42 and 46 favoring
+FedAvg. Label-flipping effects were positive on all ten seeds for OrganA and
+OrganC; OrganS had nine positive effects and one tie. Differences and means
+are calculated before rounding. See the [per-seed test summary](evaluation/final-test/summary.md)
+and [individual model metrics](evaluation/final-test/) for the full results.
+
+These are descriptive results for the specified datasets and attacks, not a
+general robustness or clinical-performance claim. Earlier project code
+repeatedly evaluated the official test split; if those earlier metrics informed
+selection, there is a risk of test-set leakage (see
+[baseline history](baseline_results.md#why-earlier-results-are-not-comparable)).
+The validation-only analyses below remain historical training-time results.
+
 ## Median defense vs. overlay attack: OrganAMNIST
 
 The OrganAMNIST validation-only comparison completed all 20 conditions for
 seeds 42-46: FedAvg and coordinate-wise median, each clean and with four of
-20 clients overlay-poisoned. See
-[poisoning_results.md](poisoning_results.md) for the overlay attack's patch
-configuration and verification; unlike label flipping, overlay poisoning does
-not change any labels. Every record reports five complete rounds, 20
+20 clients overlay-poisoned. The attack applied a full-intensity 6x6 patch in
+the bottom-right corner of all images on selected clients; unlike label
+flipping, it did not change labels. Every record reports five complete rounds, 20
 successful replies per round, no client failures, finite metrics and
 parameters, and a valid run. All five round checkpoints and the final model
 are present for every condition. Test evaluation was disabled.
@@ -351,8 +394,8 @@ varied: for example, median achieved 22.92% on seed 42 and 91.67% on seed
 The three-epoch candidate was more informative than the one-epoch setting,
 but three seeds alone did not establish stability. The subsequently completed
 40-condition comparisons are summarized above. OrganSMNIST remains exploratory
-with a known femur-right limitation. Broader matrices and test evaluation
-remain separate decisions.
+with a known femur-right limitation. The subsequently frozen comparisons
+have since been evaluated on test; broader matrices remain separate.
 
 ### Three-epoch matched attack pilot
 
@@ -689,8 +732,8 @@ condition as a pair.
 Seeds 42–51 are also the proposed harmonized set for OrganCMNIST and
 OrganSMNIST. Each needs its own stability and clean-performance checks before
 adopting settings; this OrganAMNIST pilot does not establish that 0.01 is
-suitable for them. Keep test evaluation disabled for the OrganAMNIST
-comparison; see the [run instructions](README.md#001-organamnist-comparison).
+suitable for them. The OrganAMNIST training comparison used validation only;
+see the [run instructions](README.md#001-organamnist-comparison).
 
 ## Historical 0.1 learning-rate pilot
 
@@ -760,15 +803,15 @@ effect varies by seed (including a larger increase under median for seed 45).
 Clean median accuracy was 1.62 pp higher on average, while clean kidney-left
 recall was 0.81 pp lower. These are exploratory observations from five seeds
 and a previously used validation set, not evidence of general protection.
-Do not use the test split until the broader attack and defense protocols are
-fixed.
+At this pilot stage, the test split was reserved until the broader attack and
+defense protocols were fixed; the later frozen evaluation is reported above.
 
 ### Verification after code reorganization
 
 The full existing test suite passed all 52 tests on the reorganized code,
 including the 20-client even median and rejection of missing, duplicate,
 incompatible, and non-finite replies. The tests also check the odd-client
-median. No test split was evaluated.
+median. No test split was evaluated in this verification.
 
 The source-hash audit compared the original pilot manifest with the current
 source at commit `722331f535c5ed485ffec662a5d9a55459b6b736`:
@@ -912,9 +955,9 @@ The reused FedAvg records have no source/environment manifest, and median
 clean controls for seeds 43–46 predate the current source hashes. The median
 clean seed-49 failure at 0.1 remains unresolved. Keep the three invalid protocol-v3
 four-client 25–50% cells excluded as documented in
-[`poisoning_results.md`](poisoning_results.md). Use validation only until the
-final matched protocol and source are fixed; evaluate the test split only
-after that decision.
+[`poisoning_results.md`](poisoning_results.md). This exploratory analysis
+used validation; the later frozen comparison and its test results are
+reported above.
 
 ## Seed-49 median-clean failure and disposition
 
@@ -937,5 +980,5 @@ stability change, such as a lower learning rate or gradient clipping, changes
 the protocol and should be evaluated in a new protocol with matched clean and
 attack conditions for both aggregators across the seed set. The later
 protocol-v2 four-client attack for seed 49 completed, but it does not supply
-the missing median-clean control. Continue using validation only until the
-final protocol is fixed; keep the test split untouched until then.
+the missing median-clean control. The later frozen comparison used a separate
+matched protocol, described above.
