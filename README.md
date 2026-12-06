@@ -4,6 +4,10 @@ Evaluating the effects of data poisoning on a federated learning (FL) model for 
 
 **Team:** Gabby Gutierrez, Norma Escalante, Cynthia Garcia, Stephanie Garcia
 
+## Reproduce the final results
+
+[Walkthrough](REPRODUCING.md): regenerate the reported test tables from the 140 saved result files, or independently score the frozen models on validation and test. Each procedure includes its expected output.
+
 ## Project Overview
 
 Federated learning lets multiple clients (ex., hospitals) train a shared global model without pooling their raw data. That same decentralization makes FL vulnerbale to data poisoning: a malcious client can submit corrupted local updates to degrade or backdoor the global model.
