@@ -339,6 +339,11 @@ evaluate the final model once on the official test split; those metrics are
 recorded separately from per-round validation metrics. Do not use test metrics
 to select training settings.
 
+For the frozen final evaluation of the existing label-flipping and overlay
+models, use the evaluation-only manifest and checkpoint evaluator described in
+[evaluation/protocol-v1.md](evaluation/protocol-v1.md). This scores the saved
+round-five weights without launching another Flower run.
+
 ### Run Overlay Poisoning Experiments
 
 This attack does not change any labels. Instead, it stamps a small bright
